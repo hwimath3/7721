@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>함수방정식 f(x)f'(x)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <style>body{font-family:'Inter',sans-serif;background-color:#f8fafc}.math-display{font-size:1.1rem;margin:1.5rem 0;padding:1.2rem;background-color:#fff;border-left:4px solid #3b82f6;border-radius:.5rem}.concept-box{background-color:#eff6ff;border-radius:.75rem;padding:1.5rem;margin-bottom:1.5rem;border:1px solid #dbeafe}.option-label{transition:all .2s;cursor:pointer;display:block}.option-label:hover{background-color:#eff6ff}.page{display:none}.page.active{display:block}</style>
+</head>
+<body class="p-4 sm:p-8 text-slate-800">
+    <div id="app" class="max-w-4xl mx-auto bg-white shadow-2xl rounded-3xl p-6 sm:p-10 border border-slate-100">
+        <h1 class="text-3xl font-extrabold text-center text-slate-900 mb-2">함수방정식 f(x)f'(x)</h1>
+        <p class="text-center text-slate-500 mb-8">10단계 빌드업 변형문제</p>
+        <div id="page-study" class="page active">
+            <h2 class="text-2xl font-bold text-slate-800 mb-6 border-b pb-2">핵심 원리</h2>
+            <div class="concept-box"><h3 class="text-xl font-bold text-blue-600 mb-3">함수방정식의 미분</h3><p class="text-slate-700 mb-2">$f(x)f'(x) = g(x)$이면 양변을 적분하여 $\dfrac{1}{2}[f(x)]^2 = \int g(x)dx$</p><div class="math-display">$f(x)f'(x) = 9x+18$이면 $\dfrac{1}{2}[f(x)]^2 = \dfrac{9x^2}{2}+18x+C$</div></div>
+            <div class="concept-box"><h3 class="text-xl font-bold text-blue-600 mb-3">완전제곱식 변환</h3><p class="text-slate-700 mb-2">$[f(x)]^2 = 9x^2+36x+2C = 9(x+2)^2 + (2C-36)$</p><div class="math-display">$f(x)$가 다항함수이면 $2C-36=0$, 즉 $C=18$</div></div>
+            <div class="mt-8 mb-4"><label class="block text-sm font-medium text-slate-600 mb-1">학생 이름</label><input type="text" id="username-input" placeholder="이름을 입력하세요" class="w-full p-3 border border-slate-300 rounded-lg"></div>
+            <button onclick="startQuiz()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl mt-2">문제 풀이 시작하기</button>
+        </div>
+        <div id="page-quiz" class="page">
+            <div id="quiz-header" class="mb-6"><div class="flex justify-between items-end mb-2"><span class="text-lg font-bold text-blue-700">Step <span id="current-q-number">1</span></span><span class="text-sm text-slate-400">Total 10</span></div><div class="w-full bg-slate-100 rounded-full h-2"><div id="progress-bar" class="bg-blue-600 h-2 rounded-full" style="width:0%"></div></div></div>
+            <div id="question-area" class="min-h-[250px] p-6 bg-slate-50 rounded-2xl border border-slate-200"><p id="question-text" class="text-xl font-medium text-slate-800 mb-8"></p><div id="options-container" class="space-y-3"></div></div>
+            <div id="feedback" class="mt-6 p-4 rounded-xl text-white font-semibold hidden"></div>
+            <div class="flex gap-3 mt-8"><button onclick="prevQuestion()" id="prev-btn" class="hidden px-6 bg-slate-200 text-slate-700 font-bold py-4 rounded-xl">이전</button><button onclick="submitAnswer()" id="submit-btn" class="flex-1 bg-slate-900 text-white font-bold py-4 rounded-xl">정답 확인</button><button onclick="nextQuestion()" id="next-btn" class="hidden flex-1 bg-blue-600 text-white font-bold py-4 rounded-xl">다음 단계</button></div>
+        </div>
+        <div id="page-results" class="page text-center p-8"><div class="mb-6 text-6xl">🏆</div><h2 class="text-3xl font-extrabold text-slate-800 mb-2">학습 완료!</h2><div class="text-7xl font-black text-blue-600 my-8"><span id="final-score">0</span><span class="text-3xl text-slate-400">/10</span></div><button onclick="window.location.reload()" class="bg-white border-2 border-slate-900 text-slate-900 font-bold py-3 px-8 rounded-xl">다시 도전하기</button></div>
+    </div>
+    <script>
+        let ci=0,un="",ua=[];
+        const qs=[
+            {q:"$f(x)f'(x)$를 적분하면 $\\displaystyle\\int f(x)f'(x)dx$의 결과는?",options:["$[f(x)]^2$","$\\dfrac{1}{2}[f(x)]^2$","$f(x)^2f'(x)$","$2[f(x)]^2$"],ans:"$\\dfrac{1}{2}[f(x)]^2$",exp:"치환적분에 의해 $\\int f(x)f'(x)dx = \\dfrac{1}{2}[f(x)]^2 + C$입니다."},
+            {q:"$f(x)f'(x)=9x+18$일 때 양변을 적분하면?",options:["$\\dfrac{1}{2}[f(x)]^2=\\dfrac{9x^2}{2}+18x+C$","$[f(x)]^2=9x^2+18x+C$","$f(x)=9x+18$","$f'(x)=9x+18$"],ans:"$\\dfrac{1}{2}[f(x)]^2=\\dfrac{9x^2}{2}+18x+C$",exp:"좌변은 $\\dfrac{1}{2}[f(x)]^2$, 우변은 $\\dfrac{9x^2}{2}+18x+C$입니다."},
+            {q:"$[f(x)]^2=9x^2+36x+2C$를 완전제곱식으로 정리하면?",options:["$9(x+2)^2+2C-36$","$9(x+2)^2+2C$","$(3x+6)^2+2C$","$9(x-2)^2+2C-36$"],ans:"$9(x+2)^2+2C-36$",exp:"$9x^2+36x=9(x^2+4x)=9(x+2)^2-36$이므로 $[f(x)]^2=9(x+2)^2+(2C-36)$"},
+            {q:"$f(x)$가 다항함수이려면 $[f(x)]^2=9(x+2)^2+(2C-36)$에서 $C$의 값은?",options:["$C=18$","$C=36$","$C=0$","$C=9$"],ans:"$C=18$",exp:"다항함수의 제곱이 완전제곱식이려면 $2C-36=0$, 즉 $C=18$입니다."},
+            {q:"$[f(x)]^2=9(x+2)^2$일 때 $f(x)$를 구하면?",options:["$f(x)=\\pm 3(x+2)$","$f(x)=3(x+2)$","$f(x)=9(x+2)$","$f(x)=\\pm(x+2)$"],ans:"$f(x)=\\pm 3(x+2)$",exp:"$f(x)=\\pm\\sqrt{9(x+2)^2}=\\pm 3(x+2)$입니다."},
+            {q:"$f(x)=3(x+2)$일 때 $f(-1)$의 값은?",options:["$1$","$3$","$-3$","$-1$"],ans:"$3$",exp:"$f(-1)=3(-1+2)=3\\cdot 1=3$입니다."},
+            {q:"$f(x)=3(x+2)$일 때 $f(3)$의 값은?",options:["$12$","$15$","$9$","$18$"],ans:"$15$",exp:"$f(3)=3(3+2)=3\\cdot 5=15$입니다."},
+            {q:"$f(x)=3(x+2)$일 때 $f(-1)f(3)$의 값은?",options:["$45$","$36$","$27$","$54$"],ans:"$45$",exp:"$f(-1)f(3)=3\\cdot 15=45$입니다."},
+            {q:"$f(x)=-3(x+2)$일 때 $f(-1)f(3)$의 값은?",options:["$45$","$-45$","$36$","$-36$"],ans:"$45$",exp:"$f(-1)=-3$, $f(3)=-15$이므로 $f(-1)f(3)=(-3)(-15)=45$입니다."},
+            {q:"$f(x)f'(x)=9x+18$을 만족하는 다항함수에서 $f(-1)f(3)$의 값은?",options:["$45$","$36$","$27$","$54$"],ans:"$45$",exp:"$f(x)=\\pm 3(x+2)$ 모두 $f(-1)f(3)=45$입니다."}
+        ];
+        ua=new Array(qs.length).fill(null);
+        function renderMath(el){renderMathInElement(el||document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false})}
+        function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active')}
+        function startQuiz(){un=document.getElementById('username-input').value.trim();if(!un)return alert("이름을 입력해주세요!");showPage('page-quiz');loadQuestion()}
+        function loadQuestion(){const q=qs[ci];document.getElementById('current-q-number').textContent=ci+1;document.getElementById('question-text').innerHTML=q.q;document.getElementById('progress-bar').style.width=`${(ci/qs.length)*100}%`;const oc=document.getElementById('options-container');oc.innerHTML='';const ea=ua[ci];q.options.forEach(opt=>{const l=document.createElement('label');l.className="option-label block p-4 bg-white border border-slate-200 rounded-xl shadow-sm";l.innerHTML=`<div class="flex items-center"><input type="radio" name="quiz-opt" value="${opt}" class="w-5 h-5 mr-3" ${ea&&ea.selected===opt?'checked':''} ${ea?'disabled':''}><span class="text-lg">${opt}</span></div>`;oc.appendChild(l)});document.getElementById('prev-btn').classList.toggle('hidden',ci===0);if(ea){showFeedbackUI(ea.isCorrect,q.ans,q.exp);document.getElementById('submit-btn').classList.add('hidden');document.getElementById('next-btn').classList.remove('hidden')}else{document.getElementById('feedback').classList.add('hidden');document.getElementById('submit-btn').classList.remove('hidden');document.getElementById('next-btn').classList.add('hidden')}renderMath(document.getElementById('question-area'))}
+        function showFeedbackUI(c,a,e){const fb=document.getElementById('feedback');fb.classList.remove('hidden');fb.className=`mt-6 p-5 rounded-xl text-white shadow-lg ${c?'bg-emerald-500':'bg-rose-500'}`;fb.innerHTML=`<div class="flex items-center mb-2"><span class="text-2xl mr-2">${c?'🎉':'❌'}</span><span class="text-lg font-bold">${c?"정답입니다!":"아쉽네요."}</span></div>${!c?`<div class="mb-2">정답: <strong>${a}</strong></div>`:''}<div class="text-sm opacity-90 border-t border-white/20 pt-2 mt-2">${e}</div>`;renderMath(fb)}
+        function submitAnswer(){const sel=document.querySelector('input[name="quiz-opt"]:checked');if(!sel)return alert("보기를 선택해주세요!");const q=qs[ci];const c=sel.value.replace(/\s/g,'')===q.ans.replace(/\s/g,'');ua[ci]={selected:sel.value,isCorrect:c};showFeedbackUI(c,q.ans,q.exp);document.querySelectorAll('input[name="quiz-opt"]').forEach(r=>r.disabled=true);document.getElementById('submit-btn').classList.add('hidden');document.getElementById('next-btn').classList.remove('hidden')}
+        function prevQuestion(){if(ci>0){ci--;loadQuestion()}}
+        function nextQuestion(){ci++;if(ci<qs.length)loadQuestion();else{showPage('page-results');document.getElementById('final-score').textContent=ua.filter(a=>a&&a.isCorrect).length}}
+        window.onload=()=>renderMath();
+    </script>
+</body>
+</html>
